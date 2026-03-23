@@ -1,0 +1,747 @@
+<!DOCTYPE html><!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>奇迹uu穿搭物语</title>
+    <style>
+        /* ================= CSS 变量 ================= */
+        :root {
+            --d-pink: #FFDEE9;     
+            --d-cream: #FFF9E6;    
+            --d-blue: #D4E4FF;     
+            --d-lavender: #E8DFF5; 
+            --d-ivory: #FCFBF8;    
+            --f-green: #B5D5C5;    
+            --f-denim: #8CA0CA;    
+            --f-brown: #8C7A6B;    
+            --bg-grad: linear-gradient(135deg, var(--d-cream) 0%, var(--d-pink) 50%, var(--d-blue) 100%);
+            --lace-border: 2px dashed var(--d-pink);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'PingFang SC', 'Microsoft YaHei', serif; }
+        
+        /* 动态背景渐变 */
+        body { 
+            background: var(--bg-grad); 
+            background-size: 300% 300%;
+            animation: gradientBG 15s ease infinite; 
+            color: var(--f-brown); min-height: 100vh; overflow-x: hidden; overflow-y: hidden; 
+        }
+
+        /* ================= 开场白动画 ================= */
+        #intro-screen {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle at center, var(--d-ivory), var(--d-pink) 70%, var(--d-blue));
+            z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1), transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+        #particles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        .particle { position: absolute; background: white; border-radius: 50%; opacity: 0.6; animation: fall linear infinite; }
+        .intro-title {
+            font-size: 2.6rem; font-weight: bold; color: var(--f-denim);
+            text-shadow: 2px 2px 0px white, 0 8px 15px rgba(140, 160, 202, 0.3);
+            animation: floatUpDown 3s ease-in-out infinite, titleGlow 2s alternate infinite;
+            margin-bottom: 3rem; z-index: 2; text-align: center; letter-spacing: 2px;
+        }
+        .enter-btn {
+            z-index: 2; padding: 15px 40px; background: var(--d-ivory); border: 3px solid var(--d-pink);
+            border-radius: 50px; font-size: 1.2rem; color: var(--f-brown); font-weight: bold;
+            box-shadow: 0 8px 20px rgba(255, 222, 233, 0.6); cursor: pointer; transition: all 0.4s;
+        }
+        .enter-btn:hover {
+            transform: scale(1.1) translateY(-5px); background: var(--d-pink); color: white; border-color: white;
+            box-shadow: 0 15px 25px rgba(255, 222, 233, 0.8);
+        }
+
+        /* ================= 主体布局 ================= */
+        #main-content {
+            max-width: 700px; margin: 0 auto; padding: 20px; padding-top: 40px; padding-bottom: 120px;
+            opacity: 0; transform: translateY(30px); transition: opacity 1s ease 0.8s, transform 1s ease 0.8s;
+            position: relative; z-index: 10;
+        }
+        
+        /* 丰富的主界面标题动画 */
+        .header-title { 
+            text-align: center; font-size: 2.4rem; margin-bottom: 40px; color: var(--f-denim); 
+            text-shadow: 2px 2px 0px white, 0 8px 15px rgba(140, 160, 202, 0.3); 
+            animation: floatUpDown 3s ease-in-out infinite, titleGlow 2s alternate infinite;
+            letter-spacing: 2px; position: relative; font-weight: bold;
+        }
+
+        /* ================= 折叠面板 ================= */
+        details.main-sec {
+            background: rgba(252, 251, 248, 0.85); backdrop-filter: blur(12px);
+            border: 3px solid white; border-radius: 25px; margin-bottom: 20px;
+            box-shadow: 0 10px 20px rgba(212, 228, 255, 0.4); transition: all 0.4s ease; position: relative;
+        }
+        details.main-sec::before {
+            content: ''; position: absolute; top: 6px; left: 6px; right: 6px; bottom: 6px;
+            border: var(--lace-border); border-radius: 18px; pointer-events: none;
+        }
+        details.main-sec[open] { box-shadow: 0 15px 30px rgba(181, 213, 197, 0.5); transform: translateY(-2px); }
+        details.sub-sec { background: rgba(255, 255, 255, 0.6); border: 2px dashed var(--d-blue); border-radius: 15px; margin: 10px 20px 15px 20px; position: relative; z-index: 2; }
+        summary {
+            list-style: none; padding: 18px 25px; font-size: 1.25rem; font-weight: bold;
+            display: flex; justify-content: space-between; align-items: center; cursor: pointer; outline: none; color: var(--f-brown); position: relative; z-index: 2;
+        }
+        details.sub-sec > summary { padding: 12px 20px; font-size: 1.1rem; color: var(--f-denim); }
+        summary::-webkit-details-marker { display: none; }
+        .summary-left { display: flex; align-items: center; gap: 12px; }
+
+        /* 开关控件 */
+        .switch { position: relative; display: inline-block; width: 52px; height: 28px; z-index: 3; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--d-lavender); transition: .4s; border-radius: 34px; border: 2px solid white; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 2px; bottom: 2px; background-color: white; transition: .4s; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        input:checked + .slider { background-color: var(--f-green); }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        /* ================= 标签 & 自定义输入 ================= */
+        .tags-container { padding: 5px 25px 25px 25px; display: flex; flex-wrap: wrap; gap: 12px; position: relative; z-index: 2; align-items: center; }
+        .tag {
+            padding: 8px 18px; background: white; border: 2px solid var(--d-blue); border-radius: 20px; font-size: 0.95rem; color: var(--f-brown); cursor: pointer;
+            transition: all 0.2s; box-shadow: 0 4px 6px rgba(212, 228, 255, 0.4);
+        }
+        .tag:hover { border-color: var(--d-pink); transform: translateY(-2px); }
+        .tag:active { transform: scale(0.85); }
+        .tag.selected { background: var(--f-green); border-color: white; color: white; font-weight: bold; box-shadow: 0 6px 15px rgba(181, 213, 197, 0.7); transform: scale(1.05) rotate(-2deg); }
+        .tag.selected:active { transform: scale(0.9) rotate(0); }
+        
+        .custom-input-group { display: flex; gap: 5px; align-items: center; margin-left: 5px; }
+        .custom-input { padding: 8px 12px; border: 2px dashed var(--d-pink); border-radius: 20px; outline: none; font-size: 0.9rem; color: var(--f-brown); background: rgba(255,255,255,0.8); width: 120px; transition: all 0.3s; }
+        .custom-input:focus { border-color: var(--f-green); width: 150px; }
+        .custom-add-btn { padding: 8px 15px; border: none; border-radius: 20px; background: var(--d-blue); color: var(--f-brown); font-weight: bold; cursor: pointer; transition: all 0.2s; }
+        .custom-add-btn:hover { background: var(--d-pink); }
+        .custom-add-btn:active { transform: scale(0.9); }
+
+        /* ================= 其他控件 ================= */
+        .stream-toggle-wrapper { display: flex; justify-content: center; align-items: center; gap: 15px; margin-top: 35px; margin-bottom: 15px; font-weight: bold; color: var(--f-brown); font-size: 1.1rem; }
+        .generate-wrapper { text-align: center; margin-bottom: 20px; }
+        .btn-generate {
+            background: linear-gradient(135deg, var(--d-pink), var(--f-denim)); border: 4px solid white; padding: 18px 50px; font-size: 1.5rem; font-weight: bold;
+            color: white; border-radius: 50px; cursor: pointer; box-shadow: 0 12px 25px rgba(140, 160, 202, 0.5); transition: all 0.3s; animation: pulseGlow 2s infinite alternate;
+        }
+        .btn-generate:hover { transform: translateY(-8px) scale(1.05); background: linear-gradient(135deg, var(--f-denim), var(--d-pink)); }
+        .btn-generate:active { transform: scale(0.95); }
+
+        #result-card { display: none; margin-top: 20px; background: var(--d-ivory); border-radius: 25px; padding: 25px; border: 3px solid var(--d-blue); box-shadow: 0 15px 35px rgba(212, 228, 255, 0.8); position: relative; animation: popIn 0.6s; }
+        #result-card::before { content: ''; position: absolute; top: 8px; left: 8px; right: 8px; bottom: 8px; border: 2px dashed var(--d-blue); border-radius: 18px; pointer-events: none; }
+        .result-title { text-align: center; color: var(--f-denim); margin-bottom: 15px; font-size: 1.4rem; padding-right: 80px; padding-left: 80px; }
+        
+        .copy-btn {
+            position: absolute; top: 22px; right: 22px; padding: 8px 15px; background: rgba(255, 255, 255, 0.9);
+            color: var(--f-denim); border: 2px dashed var(--d-blue); border-radius: 15px; font-weight: bold;
+            cursor: pointer; transition: all 0.3s; font-size: 0.9rem; z-index: 10;
+        }
+        .copy-btn:hover { background: var(--d-blue); color: white; transform: scale(1.05); border-color: var(--d-pink); }
+        .copy-btn:active { transform: scale(0.95); }
+
+        .result-text-box { 
+            background: rgba(255, 255, 255, 0.7); border: 2px dashed var(--d-pink); border-radius: 15px; padding: 20px; min-height: 150px; 
+            color: var(--f-brown); font-size: 1rem; line-height: 1.8; white-space: pre-wrap; position: relative; z-index: 2; text-align: left; 
+            font-family: 'Consolas', 'Courier New', 'PingFang SC', monospace;
+        }
+        .typing-cursor::after { content: ' ▍'; animation: blink 1s step-end infinite; color: var(--f-denim); }
+        
+        .stream-loading { text-align: center; padding: 30px 0; color: var(--f-denim); font-family: 'PingFang SC', sans-serif; animation: pulseGlow 1.5s alternate infinite; }
+        .stream-loading span { display: inline-block; font-size: 2.2rem; margin: 0 8px; animation: floatUpDown 1s infinite ease-in-out; }
+        .stream-loading span:nth-child(2) { animation-delay: 0.2s; }
+        .stream-loading span:nth-child(3) { animation-delay: 0.4s; }
+
+        /* UI/特效重用部分 */
+        #magic-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(255, 249, 230, 0.85); backdrop-filter: blur(8px); z-index: 9000; display: none; justify-content: center; align-items: center; flex-direction: column; }
+        .floral-circle { position: relative; width: 200px; height: 200px; animation: spinRight 8s linear infinite; }
+        .floral-circle::before, .floral-circle::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; }
+        .floral-circle::before { border: 6px dotted var(--d-pink); animation: spinLeft 12s linear infinite reverse; }
+        .floral-circle::after { border: 3px dashed var(--f-green); transform: scale(0.85); }
+        .floral-inner { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 4rem; animation: pulseGlow 1.5s alternate infinite; }
+        .magic-text { margin-top: 40px; color: var(--f-denim); font-size: 1.4rem; font-weight: bold; letter-spacing: 2px; animation: floatUpDown 2s ease-in-out infinite; }
+        
+        .float-gear { position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px; background: var(--d-ivory); border: 3px solid var(--f-denim); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 2rem; cursor: pointer; box-shadow: 0 8px 20px rgba(140, 160, 202, 0.4); transition: all 0.4s; z-index: 100; }
+        .float-gear:hover { transform: rotate(180deg) scale(1.15); background: var(--f-denim); border-color: white; color: white; }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(92, 75, 81, 0.4); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(5px); }
+        .modal-content { background: var(--d-ivory); width: 90%; max-width: 480px; border-radius: 25px; padding: 35px; border: 4px solid var(--d-pink); box-shadow: 0 20px 50px rgba(0,0,0,0.15); animation: popIn 0.4s; position: relative; }
+        .modal-title { text-align: center; color: var(--f-denim); margin-bottom: 25px; font-size: 1.5rem; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 8px; color: var(--f-brown); font-weight: bold; font-size: 0.95rem; }
+        .form-group input, .form-group select { width: 100%; padding: 12px 15px; border: 2px solid var(--d-blue); border-radius: 12px; outline: none; font-size: 1rem; color: var(--f-brown); }
+        
+        .model-picker { display: flex; gap: 10px; }
+        .model-picker input { flex: 2; }
+        .model-picker select { flex: 1; min-width: 130px; cursor: pointer; }
+
+        .modal-btns { display: flex; gap: 15px; margin-top: 25px; }
+        .btn { flex: 1; padding: 12px; border: 2px solid transparent; border-radius: 12px; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+        .btn-blue { background: var(--d-blue); color: var(--f-brown); border-color: white; }
+        .btn-mint { background: var(--f-green); color: white; border-color: white; }
+        .btn-pink { background: var(--d-pink); color: var(--f-brown); border-color: white; }
+        .btn-close { background: #f0f0f0; color: #666; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); filter: brightness(1.05); }
+        
+        #toast { position: fixed; top: 30px; left: 50%; transform: translateX(-50%) translateY(-50px) scale(0.8); background: white; color: var(--f-brown); padding: 12px 25px; border-radius: 50px; border: 2px solid var(--f-green); box-shadow: 0 8px 20px rgba(181, 213, 197, 0.5); font-weight: bold; opacity: 0; transition: all 0.4s; z-index: 9999; }
+        #toast.show { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        @keyframes fall { 0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; } 10% { opacity: 0.8; } 90% { opacity: 0.8; } 100% { transform: translateY(110vh) rotate(360deg); opacity: 0; } }
+        @keyframes floatUpDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        @keyframes titleGlow { 0% { text-shadow: 2px 2px 0px white, 0 8px 15px rgba(140, 160, 202, 0.3); } 100% { text-shadow: 2px 2px 0px white, 0 8px 25px rgba(255, 222, 233, 0.8), 0 0 10px white; } }
+        @keyframes spinRight { 100% { transform: rotate(360deg); } }
+        @keyframes spinLeft { 100% { transform: rotate(-360deg); } }
+        @keyframes popIn { 0% { transform: scale(0.8) translateY(20px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. 开场白 -->
+    <div id="intro-screen">
+        <div id="particles"></div>
+        <div class="intro-title" id="intro-text">奇迹uu穿搭物语</div>
+        <button class="enter-btn" id="enter-btn" onclick="enterApp()">推开衣橱之门</button>
+    </div>
+
+    <!-- 2. 主体内容 -->
+    <div id="main-content">
+        <h1 class="header-title">定制你的专属风格</h1>
+
+        <!-- 1. 分类 -->
+        <details class="main-sec" id="sec-style" open>
+            <summary><div class="summary-left">分类</div><label class="switch" onclick="event.stopPropagation()"><input type="checkbox" checked><span class="slider"></span></label></summary>
+            <div class="tags-container" id="container-style"><div class="custom-input-group"><input type="text" placeholder="自定义风格..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div>
+        </details>
+
+        <!-- 2. 饰品 -->
+        <details class="main-sec" id="sec-acc" open>
+            <summary><div class="summary-left">饰品</div><label class="switch" onclick="event.stopPropagation()"><input type="checkbox" checked><span class="slider"></span></label></summary>
+            <details class="sub-sec" id="sub-hair" open><summary>发饰<label class="switch" onclick="event.stopPropagation()"><input type="checkbox" checked><span class="slider"></span></label></summary><div class="tags-container" id="container-hair"><div class="custom-input-group"><input type="text" placeholder="自定义..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div></details>
+            <details class="sub-sec" id="sub-neck"><summary>项链<label class="switch" onclick="event.stopPropagation()"><input type="checkbox"><span class="slider"></span></label></summary><div class="tags-container" id="container-neck"><div class="custom-input-group"><input type="text" placeholder="自定义..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div></details>
+            <details class="sub-sec" id="sub-ear"><summary>耳饰<label class="switch" onclick="event.stopPropagation()"><input type="checkbox"><span class="slider"></span></label></summary><div class="tags-container" id="container-ear"><div class="custom-input-group"><input type="text" placeholder="自定义..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div></details>
+            <details class="sub-sec" id="sub-jewel"><summary>首饰<label class="switch" onclick="event.stopPropagation()"><input type="checkbox"><span class="slider"></span></label></summary><div class="tags-container" id="container-jewel"><div class="custom-input-group"><input type="text" placeholder="自定义..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div></details>
+            <details class="sub-sec" id="sub-ring"><summary>戒指<label class="switch" onclick="event.stopPropagation()"><input type="checkbox"><span class="slider"></span></label></summary><div class="tags-container" id="container-ring"><div class="custom-input-group"><input type="text" placeholder="自定义..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div></details>
+            <details class="sub-sec" id="sub-hat"><summary>帽子<label class="switch" onclick="event.stopPropagation()"><input type="checkbox"><span class="slider"></span></label></summary><div class="tags-container" id="container-hat"><div class="custom-input-group"><input type="text" placeholder="自定义..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div></details>
+            <details class="sub-sec" id="sub-bag"><summary>包包<label class="switch" onclick="event.stopPropagation()"><input type="checkbox"><span class="slider"></span></label></summary><div class="tags-container" id="container-bag"><div class="custom-input-group"><input type="text" placeholder="自定义..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div></details>
+        </details>
+
+        <!-- 3. 鞋子 -->
+        <details class="main-sec" id="sec-shoes">
+            <summary><div class="summary-left">鞋子</div><label class="switch" onclick="event.stopPropagation()"><input type="checkbox"><span class="slider"></span></label></summary>
+            <div class="tags-container" id="container-shoes"><div class="custom-input-group"><input type="text" placeholder="自定义鞋子..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div>
+        </details>
+
+        <!-- 4. 妆容 (重构版本) -->
+        <details class="main-sec" id="sec-makeup">
+            <summary><div class="summary-left">妆容</div><label class="switch" onclick="event.stopPropagation()"><input type="checkbox"><span class="slider"></span></label></summary>
+            <details class="sub-sec" id="sub-makeup-style" open><summary>妆容风格<label class="switch" onclick="event.stopPropagation()"><input type="checkbox" checked><span class="slider"></span></label></summary><div class="tags-container" id="container-makeup-style"><div class="custom-input-group"><input type="text" placeholder="自定义..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div></details>
+            <details class="sub-sec" id="sub-makeup-contacts"><summary>美瞳<label class="switch" onclick="event.stopPropagation()"><input type="checkbox"><span class="slider"></span></label></summary><div class="tags-container" id="container-makeup-contacts"><div class="custom-input-group"><input type="text" placeholder="自定义..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div></details>
+            <details class="sub-sec" id="sub-makeup-eye"><summary>眼妆<label class="switch" onclick="event.stopPropagation()"><input type="checkbox"><span class="slider"></span></label></summary><div class="tags-container" id="container-makeup-eye"><div class="custom-input-group"><input type="text" placeholder="自定义..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div></details>
+            <details class="sub-sec" id="sub-makeup-blush"><summary>腮红<label class="switch" onclick="event.stopPropagation()"><input type="checkbox"><span class="slider"></span></label></summary><div class="tags-container" id="container-makeup-blush"><div class="custom-input-group"><input type="text" placeholder="自定义..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div></details>
+            <details class="sub-sec" id="sub-makeup-lip"><summary>唇妆<label class="switch" onclick="event.stopPropagation()"><input type="checkbox"><span class="slider"></span></label></summary><div class="tags-container" id="container-makeup-lip"><div class="custom-input-group"><input type="text" placeholder="自定义..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div></details>
+        </details>
+
+        <!-- 5. 美甲 -->
+        <details class="main-sec" id="sec-nails">
+            <summary><div class="summary-left">美甲</div><label class="switch" onclick="event.stopPropagation()"><input type="checkbox"><span class="slider"></span></label></summary>
+            <div class="tags-container" id="container-nails"><div class="custom-input-group"><input type="text" placeholder="自定义美甲..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div>
+        </details>
+
+        <!-- 6. 套装 (新增) -->
+        <details class="main-sec" id="sec-suits">
+            <summary><div class="summary-left">套装</div><label class="switch" onclick="event.stopPropagation()"><input type="checkbox"><span class="slider"></span></label></summary>
+            <div class="tags-container" id="container-suits"><div class="custom-input-group"><input type="text" placeholder="自定义套装..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div>
+        </details>
+
+        <!-- 7. 性别 -->
+        <details class="main-sec" id="sec-gender">
+            <summary><div class="summary-left">性别</div><label class="switch" onclick="event.stopPropagation()"><input type="checkbox" checked><span class="slider"></span></label></summary>
+            <div class="tags-container"><div class="tag selected">女</div><div class="tag">男</div><div class="tag">中性</div><div class="custom-input-group"><input type="text" placeholder="自定义性别..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div>
+        </details>
+
+        <!-- 8. 季节 -->
+        <details class="main-sec" id="sec-season">
+            <summary><div class="summary-left">季节</div><label class="switch" onclick="event.stopPropagation()"><input type="checkbox" checked><span class="slider"></span></label></summary>
+            <div class="tags-container"><div class="tag selected">春</div><div class="tag">夏</div><div class="tag">秋</div><div class="tag">冬</div><div class="custom-input-group"><input type="text" placeholder="自定义季节..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div>
+        </details>
+
+        <!-- 9. 其他 -->
+        <details class="main-sec" id="sec-other">
+            <summary><div class="summary-left">其他 (偏好设置)</div><label class="switch" onclick="event.stopPropagation()"><input type="checkbox" checked><span class="slider"></span></label></summary>
+            <details class="sub-sec" id="sub-count" open><summary>生成几套<label class="switch" onclick="event.stopPropagation()"><input type="checkbox" checked><span class="slider"></span></label></summary><div class="tags-container" id="container-count"><div class="custom-input-group"><input type="text" placeholder="自定义套数..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div></details>
+            <details class="sub-sec" id="sub-bottoms" open><summary>穿搭类型选择<label class="switch" onclick="event.stopPropagation()"><input type="checkbox" checked><span class="slider"></span></label></summary><div class="tags-container" id="container-bottoms"><div class="custom-input-group"><input type="text" placeholder="自定义类型..." class="custom-input"><button class="custom-add-btn" onclick="addCustomTag(this)">添加</button></div></div></details>
+        </details>
+
+        <!-- 流式输出开关 -->
+        <div class="stream-toggle-wrapper">
+            <span>开启流式输出</span>
+            <label class="switch"><input type="checkbox" id="streamToggle" checked><span class="slider"></span></label>
+        </div>
+
+        <div class="generate-wrapper"><button class="btn-generate" onclick="generateOutfit()">唤醒衣橱魔法</button></div>
+
+        <!-- 结果展示区 -->
+        <div id="result-card">
+            <h2 class="result-title">🎀 专属魔法穿搭图鉴  🎀</h2>
+            <button class="copy-btn" onclick="copyResult()">📋 复制</button>
+            <div id="result-text-area" class="result-text-box"></div>
+        </div>
+    </div>
+
+    <!-- API 及 其他杂项 -->
+    <div class="float-gear" onclick="openModal()">⚙️</div>
+    <div id="magic-overlay"><div class="floral-circle"><div class="floral-inner">🧸</div></div><div class="magic-text" id="magic-loading-text">✨ 奇迹魔法正在为您编织专属衣橱...</div></div>
+    
+    <div class="modal-overlay" id="api-modal">
+        <div class="modal-content">
+            <h2 class="modal-title">魔法工坊配置 (API)</h2>
+            <div class="form-group">
+                <label>接口地址 (Base URL)</label>
+                <input type="text" placeholder="https://api.openai.com/v1" id="apiUrl" value="https://api.openai.com/v1">
+            </div>
+            <div class="form-group">
+                <label>API Key / 密钥</label>
+                <input type="password" placeholder="sk-xxxxxxx..." id="apiKey">
+            </div>
+            <div class="form-group">
+                <label>选择或输入模型</label>
+                <div class="model-picker">
+                    <input type="text" id="modelInput" placeholder="在此手动输入...">
+                    <select id="modelSelect" onchange="if(this.value) document.getElementById('modelInput').value = this.value">
+                        <option value="">或拉取后下拉选择</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-btns">
+                <button class="btn btn-blue" onclick="fetchModels()">🔄 拉取模型</button>
+                <button class="btn btn-mint" onclick="testModel()">🧪 测试连接</button>
+            </div>
+            <div class="modal-btns">
+                <button class="btn btn-pink" onclick="saveConfig()">💾 保存配置</button>
+                <button class="btn btn-close" onclick="closeModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+    <div id="toast">提示信息</div>
+
+    <script>
+        // --- 0. 巨量标签数据库 ---
+        const dataConfig = {
+            style:["通勤风", "休闲风", "英伦风", "老钱风", "芭蕾风", "极简风", "新中式", "lolita", "日系风", "韩系风", "地雷系", "量产系", "美拉德风", "格雷系", "静奢风", "元气风", "甜酷风", "甜丧风", "盐系", "少年风", "bm风", "miu系风", "慵懒风", "清冷风", "文艺风", "复古风", "波西米亚风", "港风", "轻欧美风", "森女系", "小香风", "千金风", "鬼马少女风", "酷帅风", "街头风", "嘻哈风", "汉服", "dk制服", "jk制服", "公主风", "温柔风", "y2k风", "哥特风", "朋克系", "田园风", "帝政风", "巴洛克风", "洛可可风", "知性风", "赫本风"],
+            hair:["蕾丝发带", "丝绒蝴蝶结", "珍珠发夹", "碎花发圈", "金属抓夹", "一字夹", "U型夹", "宽檐发箍", "猫耳发箍", "兔耳发箍", "毛绒发圈", "水钻发梳", "鲜花发饰", "缎面发带", "运动发带", "鸭嘴夹", "香蕉夹", "螺旋发夹", "珍珠发网", "复古发簪", "步摇", "钿子", "皇冠发饰", "恶魔角发饰", "贝壳发夹", "星星发夹", "月亮发夹", "羽毛发饰", "串珠发带", "编织发带", "针织发带", "蝴蝶结发网", "亚克力抓夹", "木质发簪", "玉石发簪", "琉璃发钗", "绢花发饰", "镶钻发箍", "简约黑发圈", "法式发簪"],
+            neck:["珍珠项链", "细软锁骨链", "丝绒Choker", "蕾丝颈圈", "皮革项圈", "十字架吊坠", "星月项链", "字母项链", "诞生石项链", "莫桑石项链", "玫瑰金项链", "纯银项链", "18k金项链", "叠戴项链", "钱币项链", "贝壳项链", "宝石项链", "祖母绿项链", "蓝宝石项链", "红宝石项链", "绿松石项链", "猫眼石项链", "水晶项链", "怀表项链", "蝴蝶吊坠", "心形项链", "钥匙吊坠", "锁头吊坠", "几何项链", "多层项链", "极简细链", "情侣项链"],
+            ear:["珍珠耳钉", "钻石耳钉", "纯银耳钉", "几何耳钉", "简约耳圈", "大圆环耳环", "流苏耳环", "长款耳线", "星星耳环", "月亮耳环", "花朵耳环", "蝴蝶耳环", "心形耳环", "十字架耳环", "亚克力耳环", "树脂耳环", "水晶耳环", "宝石耳环", "复古耳夹", "无耳洞耳夹", "磁吸耳钉", "骨传导耳夹", "精灵耳饰", "耳骨钉", "夸张秀场耳环", "毛绒耳环", "编织耳环", "木质耳环", "镶钻耳坠", "泪滴耳环", "羽毛耳环", "链条耳环"],
+            jewel:["细软手链", "粗链条手链", "珍珠手链", "水晶手链", "红绳手链", "编织手绳", "银手镯", "金手镯", "玉手镯", "翡翠手镯", "玛瑙手镯", "钛钢手镯", "开口手镯", "串珠手链", "潘多拉风手链", "诞生石手链", "字母手链", "贝壳手链", "皮质手环", "运动腕带", "机械腕表", "石英腕表", "银质脚链", "金质脚链", "珍珠脚链", "铃铛脚链", "叠戴手链", "几何手链", "蝴蝶结手链", "星月手链"],
+            ring:["极简素圈", "碎钻排戒", "单钻戒指", "宝石戒指", "珍珠戒指", "麻花戒指", "链条戒指", "开口戒指", "闭口戒指", "关节戒", "尾戒", "食指戒", "拇指戒", "字母戒指", "几何戒指", "皇冠戒指", "花朵戒指", "蝴蝶戒指", "星月戒指", "心形戒指", "蛇形戒指", "十字架戒指", "复古雕花戒指", "树脂戒指", "木质戒指", "陶瓷戒指", "贝壳戒指", "月光石戒指", "叠戴对戒", "夸张戒"],
+            hat:["纯色贝雷帽", "格纹贝雷帽", "皮质贝雷帽", "羊毛毡礼帽", "宽檐草帽", "平顶草帽", "棒球帽", "刺绣棒球帽", "鸭舌帽", "报童帽", "八角帽", "渔夫帽", "毛绒渔夫帽", "针织毛线帽", "护耳冷帽", "瓜皮帽", "飞行员帽", "雷锋帽", "巴拉克拉瓦帽", "遮阳空顶帽", "网球帽", "高顶礼帽", "钟形帽", "宽檐软呢帽", "西部牛仔帽", "船形帽", "贝壳帽", "蕾丝帽", "丝巾包头帽", "防晒帽", "魔法帽", "皇冠帽", "水洗牛仔帽"],
+            bag:["帆布托特包", "皮质托特包", "简约腋下包", "法棍包", "链条斜挎包", "宽肩带斜挎包", "马鞍包", "半月包", "贝壳包", "水桶包", "抽绳水桶包", "剑桥包", "邮差包", "医生包", "凯莉包", "铂金包", "流浪包", "饺子包", "云朵包", "晚宴手拿包", "亮片手拿包", "亚克力盒子包", "藤编包", "草编包", "珍珠包", "丝绒包", "毛绒包", "迷你废话包", "手机包", "零钱包", "双肩背包", "迷你双肩包", "行李袋", "腰包"],
+            shoes:["玛丽珍单鞋", "复古皮靴", "绑带芭蕾鞋", "运动老爹鞋", "切尔西靴", "马丁靴", "小白鞋", "厚底帆布鞋", "细跟高跟鞋", "粗跟高跟鞋", "罗马绑带凉鞋", "一字带凉鞋", "平底穆勒鞋", "英伦乐福鞋", "牛津鞋", "德比鞋", "复古布洛克鞋", "松糕鞋", "豆豆鞋", "勃肯鞋", "雪地靴", "麂皮过膝靴", "机车骑士靴", "西部牛仔靴", "果冻雨靴", "人字拖", "洞洞鞋", "沙滩鞋", "老北京布鞋", "重工绣花鞋", "汉服弓鞋", "洛丽塔茶会鞋", "梅丽莎果冻鞋", "田园编织凉鞋", "透明仙女凉鞋", "性感尖头单鞋", "法式方头单鞋", "甜美圆头单鞋", "复古猫跟鞋", "坡跟鞋", "水钻婚鞋", "珍珠点缀单鞋", "系带单鞋", "老爹厚底凉鞋", "机车风短靴", "硬汉工装靴", "舒适半拖鞋", "毛毛拖鞋", "分趾鞋", "老爹洞洞鞋", "飞织运动鞋"],
+            nails:["奶油法式", "碎花贴片", "婴儿蓝渐变", "极简裸色", "暗黑金属", "车厘子纯色", "马卡龙跳色", "晶透猫眼美甲", "极光爆闪美甲", "魔镜粉美甲", "镭射炫彩美甲", "冰透蜜桃美甲", "晚霞渐变美甲", "水墨晕染美甲", "深邃星空美甲", "人鱼姬珍珠美甲", "法式珍珠镶嵌", "奢华水钻美甲", "立体浮雕雕花", "拉丝金线美甲", "英伦格纹美甲", "狂野豹纹美甲", "黑白斑马纹", "可爱奶牛纹", "碎玻璃折射甲", "金箔点缀美甲", "银箔碎片美甲", "贝壳幻彩美甲", "复古琥珀美甲", "高冷大理石纹", "水彩涂鸦美甲", "莫奈油画美甲", "手绘雏菊美甲", "迪士尼卡通甲", "二次元痛甲", "几何极简线条", "复古波点美甲", "经典法式白边", "反法式微笑线", "深V法式美甲", "立体爱心美甲", "软萌蝴蝶结", "暗黑星星美甲", "仙气月亮美甲", "Y2K火焰美甲", "棋盘格美甲", "高级磨砂美甲", "温暖丝绒美甲", "立体毛衣纹", "日系清透水波纹", "欧美长梯形甲", "芭蕾舞鞋型甲"],
+            
+            // 妆容重构，已剔除重口味标签
+            makeupStyle:["素颜妆", "淡妆", "韩妆", "日杂妆", "亚裔妆", "辣妹妆", "港风妆", "欧美妆", "哥特妆", "网感妆", "白开水妆", "泰妆"],
+            makeupContacts:["混血灰", "狗狗眼黑", "自然棕", "月光银", "精灵绿", "星空蓝", "吸血鬼红", "温柔粉棕", "蜜糖琥珀", "冰透水光黑", "极光紫", "亚麻色", "金棕色", "榛果棕", "焦糖色", "橄榄绿", "湖水蓝", "冰川灰", "迷雾灰", "珍珠白", "粉紫渐变", "蓝黄撞色", "星芒特效", "爱心高光", "蝴蝶结高光", "二次元高光晶", "猫眼特效", "日系大直径", "韩系小直径", "欧美无边框", "深邃黑环", "融瞳自然款", "微醺酒红", "青木亚麻灰", "奶茶棕", "巧克力色", "海王星蓝", "人鱼姬粉", "日落橘", "薄荷绿", "流沙金", "玻璃珠", "碎钻感", "镭射光晕", "赛博朋克荧光"],
+            makeupEye:["大地色眼影", "桃花眼妆", "烟熏妆", "截断式眼妆", "无眼影妆", "猫眼眼线", "下至眼睑", "卧蚕提亮", "开眼角画法", "全包眼线", "半包眼线", "白色眼线", "彩色眼线", "闪片爆闪", "哑光质感", "珠光细闪", "金属偏光", "液体眼影", "太阳花睫毛", "狐系眼妆", "犬系眼妆", "兔系眼妆", "水感眼影", "微醺眼妆", "复古上挑眼线", "无辜下垂眼", "赛博朋克眼妆", "亮片眼泪", "珍珠贴片", "水钻点缀", "双拼色眼影", "渐变眼影", "倒置眼影", "亚裔轻欧美", "日系通勤眼妆", "韩系女团眼妆", "泰式毛流感", "中式丹凤眼", "野生眉搭配"],
+            makeupBlush:["微醺腮红", "苹果肌腮红", "眼下腮红", "鼻尖腮红", "下巴腮红", "太阳穴腮红", "修容式腮红", "晒伤妆腮红", "雀斑腮红", "蜜桃粉", "奶油杏色", "肉桂奶茶色", "枫叶红", "无花果色", "薰衣草紫", "膨胀色腮红", "收缩色腮红", "高光腮红", "液体腮红", "膏状腮红", "粉状腮红", "气垫腮红", "渐变腮红", "双色叠加腮红", "爱心形腮红", "圆形可爱腮红", "斜向成熟腮红", "横向元气腮红", "面中大面积腮红", "耳朵腮红", "锁骨腮红", "日杂感腮红", "韩系氛围感腮红", "冷调梅子色", "暖调橘色", "带细闪腮红", "哑光雾面腮红", "冻伤妆腮红", "眼睑下至融合腮红", "腮紫提亮", "珍珠高光腮红"],
+            makeupLip:["哑光唇釉", "镜面唇釉", "水光唇", "丝绒唇泥", "雾面口红", "果冻唇", "咬唇妆", "渐变唇", "厚涂满唇", "晕染扩唇", "微笑唇画法", "唇珠提亮", "正红色", "复古红", "烂番茄色", "胡萝卜色", "脏橘色", "玫瑰豆沙色", "奶茶色", "裸色唇", "蜜桃色", "樱花粉", "芭比粉", "火龙果色", "梅子色", "浆果色", "车厘子色", "透明唇蜜叠加", "带细闪唇蜜", "欧美丰唇妆", "日系嘟嘟唇", "韩系染唇液"],
+            
+            // 新增套装，已剔除重口味标签
+            suits:["水手服套装", "小西装套装", "运动风套装", "针织开衫套装", "JK制服全套", "DK制服全套", "法式复古套装", "丝绒睡衣套装", "粗纺小香风套装", "牛仔夹克套装", "工装马甲套装", "机车皮衣套装", "职业OL套装", "休闲卫衣套装", "吊带两件套", "抹胸防晒衫套装", "波西米亚沙滩套装", "国风汉元素套装", "改良旗袍两件套", "洛丽塔全套", "哥特裙装套装", "朋克机能风套装", "Y2K辣妹套装", "千禧风牛仔套装", "度假风印花套装", "瑜伽健身套装", "滑雪服套装", "马术服套装", "网球裙套装", "学院风针织马甲套装", "慵懒风家居服套装", "极简风西裤套装", "老钱风羊绒套装", "美拉德风套装", "格雷系套装", "芭蕾风打歌服套装", "新中式盘扣套装", "复古波点套装", "碎花雪纺套装", "蕾丝拼接套装", "透视网纱套装", "重工刺绣套装", "金属感派对套装", "亮片舞台套装", "羽毛镶边套装", "流苏牛仔套装", "毛呢大衣套装", "羽绒服保暖套装", "防风冲锋衣套装", "日系叠穿套装", "韩系清新套装", "法式慵懒套装", "复古港风套装", "美式复古校园套装", "废土风机能套装", "轻奢名媛套装", "甜酷女团套装"],
+            
+            count:["1套", "2套", "3套", "4套", "5套", "盲盒随机套数"],
+            bottoms: ["裙装", "裤装"] 
+        };
+
+        function renderTags(containerId, dataArray, selectFirst = false) {
+            const container = document.getElementById(containerId);
+            const inputGroup = container.querySelector('.custom-input-group');
+            dataArray.forEach((text, index) => {
+                const div = document.createElement('div');
+                div.className = `tag ${selectFirst && index === 0 ? 'selected' : ''}`;
+                div.innerText = text;
+                div.onclick = function() { this.classList.toggle('selected'); if (navigator.vibrate) navigator.vibrate(15); };
+                container.insertBefore(div, inputGroup);
+            });
+        }
+
+        window.onload = () => {
+            renderTags('container-style', dataConfig.style, true);
+            renderTags('container-hair', dataConfig.hair, true);
+            renderTags('container-neck', dataConfig.neck);
+            renderTags('container-ear', dataConfig.ear);
+            renderTags('container-jewel', dataConfig.jewel);
+            renderTags('container-ring', dataConfig.ring);
+            renderTags('container-hat', dataConfig.hat);
+            renderTags('container-bag', dataConfig.bag);
+            
+            renderTags('container-makeup-style', dataConfig.makeupStyle, true);
+            renderTags('container-makeup-contacts', dataConfig.makeupContacts);
+            renderTags('container-makeup-eye', dataConfig.makeupEye);
+            renderTags('container-makeup-blush', dataConfig.makeupBlush);
+            renderTags('container-makeup-lip', dataConfig.makeupLip);
+            renderTags('container-suits', dataConfig.suits);
+            
+            renderTags('container-shoes', dataConfig.shoes);
+            renderTags('container-nails', dataConfig.nails);
+            renderTags('container-count', dataConfig.count, true); 
+            renderTags('container-bottoms', dataConfig.bottoms, true); 
+            
+            document.querySelectorAll('.tag:not([onclick])').forEach(tag => {
+                tag.onclick = function() { this.classList.toggle('selected'); if (navigator.vibrate) navigator.vibrate(15); }
+            });
+            
+            createIntroParticles();
+            createMainParticles(); // 使用唯美光点动画
+            
+            if(localStorage.getItem('api_url')) document.getElementById('apiUrl').value = localStorage.getItem('api_url');
+            if(localStorage.getItem('api_key')) document.getElementById('apiKey').value = localStorage.getItem('api_key');
+            if(localStorage.getItem('api_model')) document.getElementById('modelInput').value = localStorage.getItem('api_model');
+        };
+
+        function addCustomTag(btn) {
+            const input = btn.previousElementSibling; const val = input.value.trim();
+            if(val) {
+                const tag = document.createElement('div'); tag.className = 'tag selected'; tag.innerText = val;
+                tag.onclick = function() { this.classList.toggle('selected'); if (navigator.vibrate) navigator.vibrate(15); };
+                btn.closest('.tags-container').insertBefore(tag, btn.closest('.custom-input-group'));
+                input.value = ''; 
+
+                const subSec = btn.closest('details.sub-sec');
+                if (subSec) {
+                    const switchInput = subSec.querySelector('summary .switch input');
+                    if (switchInput && !switchInput.checked) switchInput.checked = true;
+                }
+                const mainSec = btn.closest('details.main-sec');
+                if (mainSec) {
+                    const switchInput = mainSec.querySelector('summary .switch input');
+                    if (switchInput && !switchInput.checked) switchInput.checked = true;
+                }
+
+                showToast(`已添加：${val}`);
+            } else { showToast("请输入有效内容哦"); }
+        }
+
+        function createIntroParticles() {
+            const container = document.getElementById('particles');
+            const colors = ['#FFDEE9', '#FFF9E6', '#D4E4FF', '#ffffff'];
+            for(let i=0; i<30; i++) {
+                const p = document.createElement('div'); p.classList.add('particle');
+                p.style.left = Math.random() * 100 + 'vw'; p.style.width = p.style.height = (Math.random() * 10 + 5) + 'px';
+                p.style.background = colors[Math.floor(Math.random() * colors.length)];
+                p.style.animationDuration = (Math.random() * 3 + 3) + 's'; p.style.animationDelay = (Math.random() * 2) + 's';
+                container.appendChild(p);
+            }
+        }
+        
+        function createMainParticles() {
+            const container = document.createElement('div');
+            container.id = 'bg-particles';
+            container.style.position = 'fixed'; 
+            container.style.top = '0'; container.style.left = '0'; 
+            container.style.width = '100vw'; container.style.height = '100vh';
+            container.style.pointerEvents = 'none'; 
+            container.style.zIndex = '0'; 
+            document.body.insertBefore(container, document.body.firstChild);
+            
+            const colors =['#ffffff', '#FFDEE9', '#D4E4FF', '#FFF9E6'];
+            for(let i=0; i<45; i++) {
+                const p = document.createElement('div');
+                p.classList.add('particle');
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.width = p.style.height = (Math.random() * 8 + 4) + 'px';
+                p.style.background = colors[Math.floor(Math.random() * colors.length)];
+                p.style.animationDuration = (Math.random() * 6 + 4) + 's'; 
+                p.style.animationDelay = (Math.random() * 5) + 's';
+                p.style.boxShadow = `0 0 ${Math.random() * 6 + 2}px ${p.style.background}`; 
+                container.appendChild(p);
+            }
+        }
+
+        function enterApp() {
+            const intro = document.getElementById('intro-screen');
+            document.getElementById('intro-text').style.transform = 'scale(1.5)'; document.getElementById('intro-text').style.opacity = '0';
+            document.getElementById('enter-btn').style.transform = 'translateY(50px)'; document.getElementById('enter-btn').style.opacity = '0';
+            intro.style.transform = 'scale(1.2)'; intro.style.filter = 'blur(10px)'; intro.style.opacity = '0';
+            setTimeout(() => {
+                intro.style.display = 'none'; document.body.style.overflowY = 'auto';
+                const main = document.getElementById('main-content'); main.style.opacity = '1'; main.style.transform = 'translateY(0)';
+            }, 1000);
+        }
+
+        function copyResult() {
+            const text = document.getElementById('result-text-area').innerText;
+            if (!text || text.includes('魔法丝线交织中')) return showToast("⚠️ 还没有生成完整的图鉴哦！");
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("📋 复制成功！快去分享吧~");
+            }).catch(err => {
+                showToast("❌ 复制失败，请手动选取复制");
+            });
+        }
+
+        // --- ★ API 生成核心逻辑：解决"只显示渲染完成不输出内容"的数组索引 Bug ★ ---
+        async function generateOutfit() {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            let baseUrl = document.getElementById('apiUrl').value.trim();
+            const model = document.getElementById('modelInput').value.trim();
+
+            if (!apiKey) { showToast("⚠️ 请先点击右下角齿轮，填写 API Key"); openModal(); return; }
+            if (!model) { showToast("⚠️ 请填写或选择模型"); openModal(); return; }
+            
+            baseUrl = baseUrl.replace(/\/+$/, '');
+            if (!baseUrl.endsWith('/chat/completions')) { baseUrl += '/chat/completions'; }
+
+            let promptText = "作为一位资深时尚造型师，请根据我以下选择的偏好，为我设计极其详细的穿搭方案。\n\n";
+            promptText += "【极其重要的格式要求】：\n";
+            promptText += "1. 必须且只能输出合法的纯 YAML 格式文本，**绝对不要**输出任何Markdown代码块标记(如 ```yaml)或其他说明文字，也不要带有任何开头或结尾的寒暄。\n";
+            promptText += "2. **全局禁止使用任何 Emoji 或图形符号**，只能使用纯文本进行描述。\n";
+            promptText += "3. 请提供非常详尽的款式、版型、面料、颜色和穿搭层次描述。\n";
+            promptText += "4. YAML 的结构必须严格参考如下模板进行输出（如需生成多套，则以 Outfit_1, Outfit_2 等并列展开）：\n\n";
+            promptText += "Outfit_1:\n";
+            promptText += "  Theme: \"(概括该套穿搭的核心主题名称)\"\n";
+            promptText += "  Vibe: \"(生动详细的整体氛围、气质和适用场景描述)\"\n";
+            promptText += "  Color_Palette:\n";
+            promptText += "    Main_Colors: [\"(主色1)\", \"(主色2)\"]\n";
+            promptText += "    Accent_Colors: [\"(点缀色)\"]\n";
+            promptText += "  Apparel:\n";
+            promptText += "    Top: \"(上衣的详细款式、剪裁、面料及细节描述)\"\n";
+            promptText += "    Bottom: \"(下装的详细款式、剪裁、面料及细节描述)\"\n";
+            promptText += "    Outerwear: \"(外套描述，如不需要则填无)\"\n";
+            promptText += "  Footwear:\n";
+            promptText += "    Shoes: \"(鞋履的款式、材质、鞋跟等细节)\"\n";
+            promptText += "    Socks: \"(袜子款式搭配)\"\n";
+            promptText += "  Accessories:\n";
+            promptText += "    Headwear_and_Hair: \"(发型与发饰建议)\"\n";
+            promptText += "    Jewelry: \"(项链、耳饰、戒指等首饰搭配)\"\n";
+            promptText += "    Bag: \"(包包的款式、材质及背法)\"\n";
+            promptText += "    Others: \"(其他配件如腰带、墨镜等)\"\n";
+            promptText += "  Beauty:\n";
+            promptText += "    Makeup: \"(眼妆、唇色等妆容重点)\"\n";
+            promptText += "    Nails: \"(美甲的款式、色系、元素)\"\n\n";
+            promptText += "我的偏好如下：\n";
+            
+            let hasOutput = false;
+            const mainSections =[
+                { id: 'sec-style', name: '风格' }, { id: 'sec-acc', name: '饰品', isNested: true },
+                { id: 'sec-shoes', name: '鞋子' }, { id: 'sec-makeup', name: '妆容', isNested: true },
+                { id: 'sec-nails', name: '美甲' }, { id: 'sec-suits', name: '套装' },
+                { id: 'sec-gender', name: '性别' }, { id: 'sec-season', name: '季节' },
+                { id: 'sec-other', name: '偏好设置', isNested: true }
+            ];
+
+            mainSections.forEach(sec => {
+                const el = document.getElementById(sec.id);
+                if (el.querySelector('summary > .switch input').checked) {
+                    if (sec.isNested) {
+                        promptText += `【${sec.name}】：\n`;
+                        el.querySelectorAll('details.sub-sec').forEach(sub => {
+                            if (sub.querySelector('summary > .switch input').checked) {
+                                const titleNode = sub.querySelector('summary').cloneNode(true);
+                                const switchNode = titleNode.querySelector('.switch');
+                                if(switchNode) titleNode.removeChild(switchNode);
+                                const title = titleNode.textContent.trim();
+                                const tags = Array.from(sub.querySelectorAll('.tags-container > .tag.selected')).map(t => t.innerText);
+                                if (tags.length > 0) promptText += `  - ${title}: ${tags.join('、')}\n`;
+                            }
+                        });
+                        hasOutput = true;
+                    } else {
+                        const tags = Array.from(el.querySelectorAll('.tags-container > .tag.selected')).map(t => t.innerText);
+                        if (tags.length > 0) { promptText += `【${sec.name}】：${tags.join('、')}\n`; }
+                        hasOutput = true;
+                    }
+                }
+            });
+
+            if (!hasOutput) { showToast("您什么分类都没打开哦！"); return; }
+
+            const isStream = document.getElementById('streamToggle').checked;
+            const magicOverlay = document.getElementById('magic-overlay');
+            const resultCard = document.getElementById('result-card');
+            const resultTextArea = document.getElementById('result-text-area');
+            
+            magicOverlay.style.display = 'flex';
+            resultCard.style.display = 'none';
+            resultTextArea.innerHTML = '';
+            resultTextArea.classList.remove('typing-cursor');
+
+            try {
+                const response = await fetch(baseUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+                    body: JSON.stringify({
+                        model: model,
+                        messages: [{ role: 'user', content: promptText }],
+                        stream: isStream
+                    })
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json().catch(() => ({}));
+                    throw new Error(errData.error?.message || `HTTP 错误状态码: ${response.status}`);
+                }
+
+                if (isStream) {
+                    magicOverlay.style.display = 'none';
+                    resultCard.style.display = 'block';
+                    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+                    
+                    resultTextArea.innerHTML = `<div class="stream-loading"><span>✨</span><span>🧵</span><span>🎀</span><br><div style="font-size:1.1rem; margin-top:20px;">魔法丝线交织中...</div></div>`;
+
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder("utf-8");
+                    let buffer = '';
+                    let isFirstChunk = true;
+                    let fullText = ""; // 修复：使用独立变量保存拼接字符，防止 innerHTML 吞噬换行空格
+
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        buffer += decoder.decode(value, { stream: true });
+                        const lines = buffer.split('\n');
+                        buffer = lines.pop();
+
+                        for (const line of lines) {
+                            const trimmedLine = line.trim();
+                            if (trimmedLine.startsWith('data: ') && trimmedLine !== 'data:[DONE]') {
+                                try {
+                                    const data = JSON.parse(trimmedLine.slice(6));
+                                    // 【核心修复】：加上了数组索引 [0]，解决了“不输出内容”的问题
+                                    const content = data.choices[0]?.delta?.content || "";
+                                    
+                                    if (content) { 
+                                        if (isFirstChunk) {
+                                            resultTextArea.innerHTML = '';
+                                            resultTextArea.classList.add('typing-cursor');
+                                            isFirstChunk = false;
+                                        }
+                                        fullText += content;
+                                        resultTextArea.innerText = fullText; 
+                                    }
+                                } catch (e) { 
+                                    console.error("解析流数据出错:", e); 
+                                }
+                            }
+                        }
+                    }
+                    // 收尾，如果在流式中 AI 还是带了 ```yaml ，替换清理掉
+                    fullText = fullText.replace(/^```yaml/im, '').replace(/```$/m, '').trim();
+                    resultTextArea.innerText = fullText;
+                } else {
+                    const data = await response.json();
+                    magicOverlay.style.display = 'none';
+                    resultCard.style.display = 'block';
+                    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+                    
+                    let finalContent = data.choices[0].message.content.trim();
+                    // 处理模型可能违背指令加了 markdown 的情况
+                    finalContent = finalContent.replace(/^```(yaml)?/i, '').replace(/```$/i, '');
+                    resultTextArea.innerText = finalContent.trim();
+                }
+                
+                resultTextArea.classList.remove('typing-cursor');
+                showToast("✨ 魔法档案渲染完成！");
+
+            } catch (error) {
+                magicOverlay.style.display = 'none';
+                resultCard.style.display = 'block';
+                resultTextArea.classList.remove('typing-cursor');
+                resultTextArea.innerHTML = `<span style="color:red">❌ 生成失败: ${error.message}</span>\n\n请检查右下角齿轮中的 API Key 和接口地址是否正确。`;
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            }
+        }
+
+        const modal = document.getElementById('api-modal');
+        function openModal() { modal.style.display = 'flex'; }
+        function closeModal() { modal.style.display = 'none'; }
+        
+        async function fetchModels() {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            let baseUrl = document.getElementById('apiUrl').value.trim();
+            
+            if (!baseUrl) return showToast("⚠️ 请先填写接口地址");
+            if (!apiKey) return showToast("⚠️ 请先填写 API Key");
+
+            showToast("⏳ 正在请求接口拉取模型列表...");
+            
+            try {
+                let url = baseUrl.replace(/\/+$/, '');
+                if (url.endsWith('/chat/completions')) { url = url.replace('/chat/completions', ''); }
+                if (!url.endsWith('/models')) { url += '/models'; }
+
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: { 'Authorization': `Bearer ${apiKey}` }
+                });
+
+                if (!response.ok) { throw new Error(`HTTP ${response.status}`); }
+
+                const data = await response.json();
+                if (data && data.data && Array.isArray(data.data)) {
+                    const modelSelect = document.getElementById('modelSelect');
+                    modelSelect.innerHTML = '<option value="">-- 请下拉选择 --</option>'; 
+                    
+                    data.data.forEach(model => {
+                        const option = document.createElement('option');
+                        option.value = model.id;
+                        option.innerText = model.id;
+                        modelSelect.appendChild(option);
+                    });
+                    
+                    showToast(`✅ 成功拉取 ${data.data.length} 个模型！请在下拉框选择。`);
+                    
+                    const modelInput = document.getElementById('modelInput');
+                    if (!modelInput.value || modelInput.value === 'undefined') {
+                        modelInput.value = data.data[0].id;
+                        modelSelect.value = data.data[0].id;
+                    }
+                } else {
+                    throw new Error("返回的数据格式不正确");
+                }
+            } catch (error) {
+                console.error(error);
+                showToast(`🔴 拉取失败: ${error.message}。请检查地址和密钥是否支持 /models 接口。`);
+            }
+        }
+
+        async function testModel() {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const baseUrl = document.getElementById('apiUrl').value.trim();
+            const model = document.getElementById('modelInput').value.trim();
+            if(!apiKey || !baseUrl) return showToast("请填写完整接口地址和 API Key");
+            
+            showToast("⏳ 正在测试连通性...");
+            try {
+                let url = baseUrl.replace(/\/+$/, '');
+                if (!url.endsWith('/chat/completions')) url += '/chat/completions';
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+                    body: JSON.stringify({ model: model, messages: [{ role: 'user', content: "hi" }], max_tokens: 5 })
+                });
+                if(response.ok) showToast("🟢 通信成功！该 API 状态良好。");
+                else showToast("🔴 通信失败！请检查密钥或接口是否正常。");
+            } catch(e) {
+                showToast("🔴 请求受阻：可能存在跨域问题或网络不通。");
+            }
+        }
+        
+        function saveConfig() {
+            localStorage.setItem('api_url', document.getElementById('apiUrl').value);
+            localStorage.setItem('api_key', document.getElementById('apiKey').value);
+            localStorage.setItem('api_model', document.getElementById('modelInput').value);
+            showToast("💾 配置已持久化保存在本地！");
+            setTimeout(closeModal, 800);
+        }
+        
+        function showToast(msg) {
+            const toast = document.getElementById('toast'); toast.innerText = msg;
+            toast.classList.add('show'); setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        }
+    </script>
+</body>
+</html>
